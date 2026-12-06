@@ -1,0 +1,289 @@
+```html
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fotoğraf Vitrini | Özel Kare</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col justify-between relative overflow-x-hidden selection:bg-indigo-500 selection:text-white">
+
+    <!-- Arka Plan Bulanık Ambiyans Efekti -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <img 
+            src="c6aa27e0-41dc-4cd8-b07e-4fc180f708d0.jpg" 
+            alt="" 
+            aria-hidden="true"
+            class="w-full h-full object-cover scale-125 blur-3xl opacity-30 animate-pulse-slow transition-all duration-700"
+            id="ambientBg"
+        >
+        <div class="absolute inset-0 bg-gradient-to-b from-zinc-950/70 via-zinc-950/80 to-zinc-950"></div>
+    </div>
+
+    <!-- Üst Gezinme Çubuğu -->
+    <header class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between border-b border-zinc-800/60 backdrop-blur-md">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                <!-- Kamera İkonu (SVG) -->
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white">Fotoğraf Vitrini</h1>
+                <p class="text-xs text-zinc-400">Dijital Anı Koleksiyonu</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <span id="galleryCountBadge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-zinc-900/90 text-zinc-300 border border-zinc-800">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                1 Kare
+            </span>
+            <button 
+                onclick="triggerFileUpload()" 
+                class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition-all active:scale-95 flex items-center gap-1.5 text-xs sm:text-sm font-medium shadow-lg shadow-indigo-500/20"
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                </svg>
+                <span>Fotoğraf Yükle</span>
+            </button>
+            <button 
+                onclick="openFullscreen()" 
+                class="p-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition-all active:scale-95 flex items-center gap-2 text-xs sm:text-sm font-medium shadow-md"
+                title="Tam Ekran Görüntüle"
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                </svg>
+                <span class="hidden sm:inline">Tam Ekran</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Ana Vitrin Alanı -->
+    <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col gap-8">
+        
+        <!-- Üst Bölüm: Vitrin + Kontroller -->
+        <div class="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8 lg:gap-12">
+            
+            <!-- Sol / Orta: Fotoğraf Çerçevesi -->
+            <div class="w-full max-w-md lg:max-w-lg flex flex-col items-center">
+                <div class="group relative w-full rounded-3xl p-2.5 sm:p-3.5 bg-zinc-900/80 border border-zinc-800/90 shadow-2xl shadow-black/80 backdrop-blur-xl transition-all duration-500 hover:border-zinc-700">
+                    
+                    <!-- Fotoğraf Kapsayıcısı -->
+                    <div class="relative overflow-hidden rounded-2xl bg-zinc-950 aspect-[3/4] flex items-center justify-center cursor-zoom-in" onclick="openFullscreen()">
+                        <img 
+                            id="showcaseImage"
+                            src="c6aa27e0-41dc-4cd8-b07e-4fc180f708d0.jpg" 
+                            alt="Özel Kare" 
+                            onerror="this.onerror=null; this.src='https://placehold.co/600x800/18181b/a1a1aa?text=Foto%C4%9Fraf+Y%C3%BCklenemedi';"
+                            class="w-full h-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.02]"
+                        >
+                        
+                        <!-- Üzerine Gelince Çıkan Büyütme İpucu -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-4">
+                            <span id="activeFilterBadge" class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md text-xs font-medium text-zinc-200 border border-white/10">
+                                Orijinal Ton
+                            </span>
+                            <span class="p-2 rounded-full bg-white/15 backdrop-blur-md text-white">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path>
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Fotoğraf Altı Dinamik Başlık / Not Alanı -->
+                    <div class="pt-4 pb-1 px-2 flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <h2 id="displayCaption" class="font-serif italic text-lg sm:text-xl text-zinc-100 truncate">
+                                "Anın sessiz hikayesi..."
+                            </h2>
+                            <p id="displaySubtext" class="text-xs text-zinc-400 mt-0.5 truncate">
+                                Özel Arşiv • Tek Kare Sergisi
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button 
+                                onclick="deleteCurrentPhoto()" 
+                                id="deleteBtn"
+                                class="hidden p-2.5 rounded-xl bg-zinc-800/80 hover:bg-rose-950/70 text-zinc-400 hover:text-rose-400 transition-all active:scale-90 border border-zinc-700/50"
+                                title="Bu Fotoğrafı Kaldır"
+                            >
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                            <button 
+                                onclick="toggleLike()" 
+                                id="likeBtn"
+                                class="p-2.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-800 text-zinc-400 hover:text-rose-400 transition-all active:scale-90 border border-zinc-700/50"
+                                title="Beğen"
+                            >
+                                <svg id="likeIcon" class="w-5 h-5 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ: Etkileşimli Kontrol Paneli -->
+            <div class="w-full max-w-md flex flex-col gap-5">
+                
+                <!-- Kart 0: Fotoğraf Yükleme Alanı (Sürükle-Bırak + Dosya Seçici) -->
+                <div class="rounded-3xl p-5 sm:p-6 bg-zinc-900/70 border border-zinc-800/80 backdrop-blur-xl shadow-xl">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-semibold uppercase tracking-wider text-zinc-300 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                            </svg>
+                            Fotoğraf Yükle
+                        </h3>
+                        <span class="text-[11px] text-zinc-500">JPG, PNG, WEBP</span>
+                    </div>
+
+                    <!-- Gizli Dosya Inputu -->
+                    <input 
+                        type="file" 
+                        id="photoFileInput" 
+                        accept="image/*" 
+                        multiple 
+                        class="hidden" 
+                        onchange="handleFileSelect(event)"
+                    >
+
+                    <!-- Sürükle-Bırak Alanı -->
+                    <div 
+                        id="dropZone"
+                        onclick="triggerFileUpload()"
+                        class="group relative border-2 border-dashed border-zinc-700/80 hover:border-indigo-500/80 bg-zinc-950/60 hover:bg-indigo-950/20 rounded-2xl p-5 text-center cursor-pointer transition-all duration-300 flex flex-col items-center justify-center gap-2.5"
+                    >
+                        <div class="w-11 h-11 rounded-2xl bg-zinc-900 group-hover:bg-indigo-600/20 border border-zinc-800 group-hover:border-indigo-500/40 flex items-center justify-center text-zinc-400 group-hover:text-indigo-400 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-xs sm:text-sm font-medium text-zinc-200">
+                                Fotoğrafı buraya sürükle veya <span class="text-indigo-400 underline decoration-indigo-400/50 underline-offset-2">dosya seç</span>
+                            </p>
+                            <p class="text-[11px] text-zinc-500 mt-1">
+                                Birden fazla fotoğraf seçip galerine ekleyebilirsin
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kart 1: Atmosfer & Filtre Seçimi -->
+                <div class="rounded-3xl p-5 sm:p-6 bg-zinc-900/70 border border-zinc-800/80 backdrop-blur-xl shadow-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-semibold uppercase tracking-wider text-zinc-300 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+                            </svg>
+                            Görsel Atmosfer
+                        </h3>
+                        <button onclick="applyFilter('none', 'Orijinal Ton')" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium transition-colors">
+                            Sıfırla
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <button onclick="applyFilter('none', 'Orijinal Ton')" data-filter="none" class="filter-btn active px-3 py-2.5 rounded-xl text-xs font-medium bg-indigo-600 text-white border border-indigo-500 shadow-lg shadow-indigo-500/20 transition-all">
+                            Orijinal
+                        </button>
+                        <button onclick="applyFilter('grayscale(100%) contrast(115%)', 'Siyah-Beyaz')" data-filter="grayscale(100%) contrast(115%)" class="filter-btn px-3 py-2.5 rounded-xl text-xs font-medium bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition-all">
+                            Siyah-Beyaz
+                        </button>
+                        <button onclick="applyFilter('sepia(45%) contrast(105%) brightness(95%)', 'Vintage Anı')" data-filter="sepia(45%) contrast(105%) brightness(95%)" class="filter-btn px-3 py-2.5 rounded-xl text-xs font-medium bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition-all">
+                            Vintage
+                        </button>
+                        <button onclick="applyFilter('contrast(120%) saturate(125%) brightness(95%)', 'Sinematik')" data-filter="contrast(120%) saturate(125%) brightness(95%)" class="filter-btn px-3 py-2.5 rounded-xl text-xs font-medium bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition-all">
+                            Sinematik
+                        </button>
+                        <button onclick="applyFilter('contrast(145%) brightness(102%) saturate(110%)', 'Yüksek Kontrast')" data-filter="contrast(145%) brightness(102%) saturate(110%)" class="filter-btn px-3 py-2.5 rounded-xl text-xs font-medium bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition-all">
+                            Yüksek Kontrast
+                        </button>
+                        <button onclick="applyFilter('hue-rotate(-15deg) contrast(115%) saturate(110%)', 'Soğuk Gece')" data-filter="hue-rotate(-15deg) contrast(115%) saturate(110%)" class="filter-btn px-3 py-2.5 rounded-xl text-xs font-medium bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition-all">
+                            Soğuk Gece
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kart 2: Özel Başlık ve Alt Not Düzenleme -->
+                <div class="rounded-3xl p-5 sm:p-6 bg-zinc-900/70 border border-zinc-800/80 backdrop-blur-xl shadow-xl">
+                    <h3 class="text-sm font-semibold uppercase tracking-wider text-zinc-300 flex items-center gap-2 mb-4">
+                        <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        Kareye Başlık Yaz
+                    </h3>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label for="captionInput" class="block text-xs text-zinc-400 mb-1.5">Ana Başlık / Söz</label>
+                            <input 
+                                type="text" 
+                                id="captionInput" 
+                                maxlength="50"
+                                placeholder="Örn: Unutulmaz bir gün..." 
+                                oninput="updateCaption()"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-indigo-500 transition-colors"
+                            >
+                        </div>
+                        <div>
+                            <label for="subtextInput" class="block text-xs text-zinc-400 mb-1.5">Tarih veya Konum Notu</label>
+                            <input 
+                                type="text" 
+                                id="subtextInput" 
+                                maxlength="45"
+                                placeholder="Örn: Kış Hatırası • 2026" 
+                                oninput="updateSubtext()"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950/90 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-indigo-500 transition-colors"
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kart 3: Paylaş & Kopyala Aksiyonları -->
+                <div class="flex items-center gap-3">
+                    <button 
+                        onclick="copyCaptionText()" 
+                        class="flex-1 py-3 px-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-xs sm:text-sm font-medium transition-all active:scale-95 flex items-center justify-center gap-2 shadow-lg"
+                    >
+                        <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                        </svg>
+                        Başlığı Kopyala
+                    </button>
+                    <button 
+                        onclick="openFullscreen()" 
+                        class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-pu
